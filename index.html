@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ascensão Trader — XAUUSD</title>
+<style>
+:root{
+  --bg:#0f0f10;
+  --bg-elev:#17171a;
+  --card:#1c1c20;
+  --card-hover:#212126;
+  --border:#2a2a2f;
+  --gold:#c9a15a;
+  --gold-dim:#8f7440;
+  --gold-soft:rgba(201,161,90,0.12);
+  --text:#eae7e0;
+  --text-dim:#9a978f;
+  --text-faint:#6b6862;
+  --green:#4caf6e;
+  --red:#d9634f;
+  --font-display:'Georgia', 'Iowan Old Style', serif;
+  --font-body:-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:'SF Mono', 'Consolas', monospace;
+  --radius:10px;
+}
+[data-theme="light"]{
+  --bg:#f3f1ec;
+  --bg-elev:#ffffff;
+  --card:#ffffff;
+  --card-hover:#f7f5ef;
+  --border:#e2dfd4;
+  --text:#22201c;
+  --text-dim:#6d685c;
+  --text-faint:#a09a8a;
+  --gold-soft:rgba(150,113,49,0.10);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  min-height:100vh;
+  transition:background .2s;
+}
+::selection{background:var(--gold-soft); color:var(--gold);}
+.app{max-width:1400px; margin:0 auto; padding:0 20px 60px;}
+
+/* header */
+header.top{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:22px 0 16px; border-bottom:1px solid var(--border); margin-bottom:18px;
+  flex-wrap:wrap; gap:14px;
+}
+.brand{display:flex; align-items:baseline; gap:10px;}
+.brand .mark{
+  font-family:var(--font-display); font-size:26px; letter-spacing:.5px; color:var(--gold);
+  font-weight:600;
+}
+.brand .sub{font-size:11px; color:var(--text-faint); letter-spacing:2px; text-transform:uppercase;}
+
+nav.tabs{display:flex; gap:4px; background:var(--bg-elev); padding:4px; border-radius:12px; border:1px solid var(--border); flex-wrap:wrap;}
+nav.tabs button{
+  background:transparent; border:none; color:var(--text-dim); font-size:13px; padding:9px 16px;
+  border-radius:8px; cursor:pointer; font-family:var(--font-body); font-weight:500; transition:.15s;
+  white-space:nowrap;
+}
+nav.tabs button:hover{color:var(--text);}
+nav.tabs button.active{background:var(--gold-soft); color:var(--gold);}
+
+.view{display:none; animation:fade .25s ease;}
+.view.active{display:block;}
+@keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+/* section title */
+h2.section-title{
+  font-family:var(--font-display); font-size:19px; font-weight:600; color:var(--text);
+  margin:28px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:8px;
+}
+h2.section-title:first-child{margin-top:0;}
+h2.section-title .tag{font-size:10px; color:var(--gold); border:1px solid var(--gold-dim); padding:2px 7px; border-radius:20px; letter-spacing:1px; text-transform:uppercase; font-family:var(--font-body); font-weight:600;}
+
+/* filters bar */
+.filters{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:18px;}
+.filters button{
+  background:var(--card); border:1px solid var(--border); color:var(--text-dim); font-size:12.5px;
+  padding:7px 13px; border-radius:20px; cursor:pointer; transition:.15s; font-family:var(--font-body);
+}
+.filters button:hover{border-color:var(--gold-dim); color:var(--text);}
+.filters button.active{background:var(--gold); color:#1a1610; border-color:var(--gold); font-weight:600;}
+.filters input[type="month"], .filters input[type="date"]{
+  background:var(--card); border:1px solid var(--border); color:var(--text); padding:6px 10px;
+  border-radius:8px; font-family:var(--font-body); font-size:12.5px;
+}
+.filters .custom-range{display:none; gap:8px; align-items:center;}
+.filters .custom-range.show{display:flex;}
+
+/* cards grid */
+.grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:12px; margin-bottom:8px;}
+.card{
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px;
+  transition:.15s;
+}
+.card:hover{background:var(--card-hover); border-color:var(--gold-dim);}
+.card .label{font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;}
+.card .value{font-family:var(--font-mono); font-size:24px; font-weight:600; color:var(--text);}
+.card .value.pos{color:var(--green);}
+.card .value.neg{color:var(--red);}
+.card .value.gold{color:var(--gold);}
+.card .sub{font-size:11.5px; color:var(--text-faint); margin-top:6px;}
+
+/* chart cards */
+
+/* form */
+.form-card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:22px; max-width:640px;}
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.field{display:flex; flex-direction:column; gap:6px;}
+.field.full{grid-column:1/-1;}
+.field label{font-size:11.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.5px; font-weight:600;}
+.field input, .field select, .field textarea{
+  background:var(--bg-elev); border:1px solid var(--border); color:var(--text); padding:10px 12px;
+  border-radius:8px; font-family:var(--font-body); font-size:14px;
+}
+.field input:focus, .field select:focus, .field textarea:focus{outline:none; border-color:var(--gold);}
+.toggle-group{display:flex; gap:8px;}
+.toggle-group button{
+  flex:1; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg-elev);
+  color:var(--text-dim); cursor:pointer; font-weight:600; font-size:13px; transition:.15s;
+}
+.toggle-group button.sel{border-color:var(--gold); color:var(--gold); background:var(--gold-soft);}
+.toggle-group button.sel.loss{border-color:var(--red); color:var(--red); background:rgba(217,99,79,.1);}
+.legs-section{display:none; grid-column:1/-1; background:var(--bg-elev); border:1px dashed var(--gold-dim); border-radius:8px; padding:14px;}
+.legs-section.show{display:block;}
+.legs-section .legs-title{font-size:11.5px; color:var(--gold); text-transform:uppercase; letter-spacing:.5px; font-weight:700; margin-bottom:10px;}
+.leg-row{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
+.leg-row input{flex:1;}
+.leg-row .leg-label{font-size:11px; color:var(--text-faint); width:64px; flex-shrink:0;}
+.leg-row button{background:none; border:1px solid var(--border); color:var(--red); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px;}
+.leg-row button:hover{border-color:var(--red);}
+.btn-add-leg{background:none; border:1px dashed var(--gold-dim); color:var(--gold); padding:8px 14px; border-radius:6px; cursor:pointer; font-size:12.5px; font-weight:600; width:100%; margin-top:4px;}
+.btn-add-leg:hover{background:var(--gold-soft);}
+.legs-total{margin-top:10px; font-size:12.5px; color:var(--text-dim);}
+.legs-total strong{color:var(--text); font-family:var(--font-mono);}
+textarea{resize:vertical; min-height:60px; font-family:var(--font-body);}
+.btn-primary{
+  background:var(--gold); color:#1a1610; border:none; padding:13px 22px; border-radius:8px;
+  font-weight:700; font-size:14px; cursor:pointer; margin-top:16px; width:100%; transition:.15s;
+}
+.btn-primary:hover{opacity:.88;}
+.btn-secondary{
+  background:transparent; border:1px solid var(--border); color:var(--text-dim); padding:9px 16px;
+  border-radius:8px; cursor:pointer; font-size:12.5px; font-weight:600;
+}
+.btn-secondary:hover{border-color:var(--gold-dim); color:var(--text);}
+.btn-danger{border-color:var(--red); color:var(--red);}
+.hint{font-size:12px; color:var(--text-faint); margin-top:4px;}
+
+/* table */
+.table-wrap{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch;}
+table{width:100%; border-collapse:collapse; font-size:13px; min-width:640px;}
+th{
+  text-align:left; padding:12px 14px; background:var(--bg-elev); color:var(--text-faint);
+  font-size:10.5px; text-transform:uppercase; letter-spacing:.8px; font-weight:600; border-bottom:1px solid var(--border);
+  cursor:pointer; user-select:none; white-space:nowrap;
+}
+th:hover{color:var(--gold);}
+td{padding:11px 14px; border-bottom:1px solid var(--border); color:var(--text); white-space:nowrap;}
+td.wrap-obs{white-space:normal; min-width:180px;}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--card-hover);}
+.pill{padding:3px 9px; border-radius:20px; font-size:11px; font-weight:700;}
+.pill.take{background:rgba(76,175,110,.15); color:var(--green);}
+.pill.loss{background:rgba(217,99,79,.15); color:var(--red);}
+.pill.virada{background:var(--gold-soft); color:var(--gold);}
+.row-actions{display:flex; gap:6px;}
+.row-actions button{background:none; border:1px solid var(--border); color:var(--text-dim); padding:4px 9px; border-radius:6px; cursor:pointer; font-size:11px;}
+.row-actions button:hover{border-color:var(--gold);}
+
+.toolbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:10px; flex-wrap:wrap;}
+.toolbar input[type="search"]{
+  background:var(--card); border:1px solid var(--border); color:var(--text); padding:9px 14px;
+  border-radius:8px; width:260px; font-size:13px;
+}
+
+/* weekday table */
+.wk-good{color:var(--green); font-weight:700;}
+.wk-bad{color:var(--red); font-weight:700;}
+
+/* settings */
+.settings-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:640px;}
+.color-swatches{display:flex; gap:8px; margin-top:6px;}
+.swatch{width:28px; height:28px; border-radius:50%; cursor:pointer; border:2px solid transparent;}
+.swatch.sel{border-color:var(--text);}
+
+.empty{text-align:center; padding:50px 20px; color:var(--text-faint);}
+.empty .big{font-family:var(--font-display); font-size:20px; color:var(--text-dim); margin-bottom:6px;}
+
+.toast{
+  position:fixed; bottom:24px; right:24px; background:var(--card); border:1px solid var(--gold);
+  color:var(--text); padding:13px 20px; border-radius:8px; font-size:13px; z-index:999;
+  box-shadow:0 8px 24px rgba(0,0,0,.4); transform:translateY(20px); opacity:0; transition:.25s; pointer-events:none;
+}
+.toast.show{transform:translateY(0); opacity:1;}
+
+.modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:998;}
+.modal-bg.show{display:flex;}
+.modal{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:24px; max-width:400px;}
+.modal h3{font-family:var(--font-display); margin-bottom:10px;}
+.modal p{color:var(--text-dim); font-size:13.5px; margin-bottom:18px; line-height:1.5;}
+.modal .actions{display:flex; gap:10px;}
+.modal .actions button{flex:1;}
+
+footer{text-align:center; padding:30px 0 10px; color:var(--text-faint); font-size:11px;}
+
+@media(max-width:640px){
+  .form-grid{grid-template-columns:1fr;}
+  .settings-grid{grid-template-columns:1fr;}
+  header.top{flex-direction:column; align-items:flex-start;}
+}
+</style>
+</head>
+<body data-theme="dark">
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark" id="brandName">Ascensão Trader</span>
+      <span class="sub">XAUUSD</span>
+    </div>
+    <nav class="tabs">
+      <button data-view="dashboard" class="active">Dashboard</button>
+      <button data-view="nova">Nova Operação</button>
+      <button data-view="historico">Histórico</button>
+      <button data-view="relatorios">Relatórios</button>
+      <button data-view="config">Configurações</button>
+    </nav>
+  </header>
+
+  <!-- DASHBOARD -->
+  <section class="view active" id="view-dashboard">
+    <div class="filters" id="filterBar"></div>
+
+    <h2 class="section-title">Financeiro</h2>
+    <div class="grid" id="cardsFinanceiro"></div>
+
+    <h2 class="section-title">Performance</h2>
+    <div class="grid" id="cardsPerformance"></div>
+
+    <h2 class="section-title">Indicadores</h2>
+    <div class="grid" id="cardsIndicadores"></div>
+
+    <h2 class="section-title">Evolução Diária</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Data</th><th>Operações</th><th>Resultado do Dia</th><th>Lucro Acumulado</th><th>Saldo</th></tr></thead>
+        <tbody id="tblEvolucao"></tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title">Take × Loss</h2>
+    <div class="grid" id="cardsTakeLoss"></div>
+
+    <h2 class="section-title">Painel por Dia da Semana</h2>
+    <div class="sub" id="melhorPiorDia" style="margin-bottom:10px;"></div>
+    <div class="table-wrap"><table id="tblWeekday">
+      <thead><tr><th>Dia</th><th>Operações</th><th>Takes</th><th>Losses</th><th>Win Rate</th><th>Lucro</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <h2 class="section-title">Virada de Mão</h2>
+    <div class="grid" id="cardsVirada"></div>
+  </section>
+
+  <!-- NOVA OPERAÇÃO -->
+  <section class="view" id="view-nova">
+    <h2 class="section-title">Registrar Operação <span class="tag">rápido</span></h2>
+    <div class="form-card">
+      <div class="form-grid">
+        <div class="field">
+          <label>Data</label>
+          <input type="date" id="fData">
+        </div>
+        <div class="field">
+          <label>Saldo Inicial</label>
+          <input type="number" step="0.01" id="fSaldoInicial">
+        </div>
+        <div class="field full">
+          <label>Direção</label>
+          <div class="toggle-group" id="grpDirecao">
+            <button type="button" data-val="Compra">Compra</button>
+            <button type="button" data-val="Venda">Venda</button>
+          </div>
+        </div>
+        <div class="field full">
+          <label>Houve virada de mão?</label>
+          <div class="toggle-group" id="grpVirada">
+            <button type="button" data-val="Sim">Sim</button>
+            <button type="button" data-val="Não">Não</button>
+          </div>
+        </div>
+        <div class="field full">
+          <label>Resultado</label>
+          <div class="toggle-group" id="grpResultado">
+            <button type="button" data-val="Take">Take</button>
+            <button type="button" data-val="Loss" class="loss-opt">Loss</button>
+          </div>
+        </div>
+        <div class="field" id="wrapResultadoFin">
+          <label>Resultado Financeiro (bruto)</label>
+          <input type="number" step="0.01" id="fResultadoFin" placeholder="+250 ou -180">
+        </div>
+        <div class="field">
+          <label>Swap</label>
+          <input type="number" step="0.01" id="fSwap" placeholder="0.00" value="0">
+          <div class="hint">Pode ser positivo ou negativo</div>
+        </div>
+        <div class="field">
+          <label>Comissão</label>
+          <input type="number" step="0.01" id="fComissao" placeholder="0.00" value="0">
+          <div class="hint">Informe negativo se for custo</div>
+        </div>
+        <div class="field">
+          <label>Resultado Líquido</label>
+          <input type="number" step="0.01" id="fResultadoLiquido" readonly>
+          <div class="hint">Bruto + swap + comissão</div>
+        </div>
+        <div class="field">
+          <label>Saldo Atual</label>
+          <input type="number" step="0.01" id="fSaldoAtual" readonly>
+          <div class="hint">Calculado automaticamente</div>
+        </div>
+        <div class="legs-section" id="legsSection">
+          <div class="legs-title">Saldos das operações da virada de mão</div>
+          <div id="legsList"></div>
+          <button type="button" class="btn-add-leg" id="btnAddLeg">+ Adicionar saldo de operação</button>
+          <div class="legs-total">Resultado financeiro total: <strong id="legsTotal">0.00</strong></div>
+        </div>
+        <div class="field full">
+          <label>Observações</label>
+          <textarea id="fObs" placeholder="Contexto da operação, setup, emoção, erro cometido..."></textarea>
+        </div>
+      </div>
+      <button class="btn-primary" id="btnSalvarOp">Salvar Operação</button>
+    </div>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section class="view" id="view-historico">
+    <h2 class="section-title">Histórico de Operações</h2>
+    <div class="toolbar">
+      <input type="search" id="searchHist" placeholder="Pesquisar por data, observação, resultado...">
+      <div style="display:flex; gap:8px;">
+        <button class="btn-secondary" id="btnExport">Exportar Backup</button>
+        <button class="btn-secondary" id="btnImportTrigger">Importar Backup</button>
+        <input type="file" id="fileImport" accept=".json" style="display:none;">
+        <button class="btn-secondary btn-danger" id="btnLimpar">Limpar Histórico</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="date">Data</th><th>C/V</th><th>Virada</th><th>Resultado</th>
+            <th data-sort="saldoInicial">Saldo Inicial</th><th data-sort="resultadoFin">Bruto</th>
+            <th data-sort="swap">Swap</th><th data-sort="comissao">Comissão</th>
+            <th data-sort="resultadoLiquido">Líquido</th>
+            <th data-sort="saldoAtual">Saldo Atual</th><th>Obs.</th><th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="histEmpty" style="display:none;">
+      <div class="big">Nenhuma operação registrada</div>
+      <div>Vá em "Nova Operação" para começar seu histórico.</div>
+    </div>
+  </section>
+
+  <!-- RELATÓRIOS -->
+  <section class="view" id="view-relatorios">
+    <div class="filters" id="filterBar2"></div>
+    <h2 class="section-title">Resumo Financeiro</h2>
+    <div class="grid" id="repFinanceiro"></div>
+    <h2 class="section-title">Resumo Operacional</h2>
+    <div class="grid" id="repOperacional"></div>
+    <h2 class="section-title">Resumo por Dia da Semana</h2>
+    <div class="table-wrap"><table id="repWeekday">
+      <thead><tr><th>Dia</th><th>Operações</th><th>Takes</th><th>Losses</th><th>Win Rate</th><th>Lucro</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <h2 class="section-title">Resumo das Viradas de Mão</h2>
+    <div class="grid" id="repVirada"></div>
+    <h2 class="section-title">Resumo Mensal</h2>
+    <div class="table-wrap"><table id="repMensal">
+      <thead><tr><th>Mês</th><th>Operações</th><th>Win Rate</th><th>Lucro</th><th>Saldo Final</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <!-- CONFIGURAÇÕES -->
+  <section class="view" id="view-config">
+    <h2 class="section-title">Configurações</h2>
+    <div class="form-card">
+      <div class="settings-grid">
+        <div class="field">
+          <label>Nome do Dashboard</label>
+          <input type="text" id="cfgNome">
+        </div>
+        <div class="field">
+          <label>Moeda</label>
+          <select id="cfgMoeda">
+            <option value="USD">USD ($)</option>
+            <option value="BRL">BRL (R$)</option>
+            <option value="EUR">EUR (€)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Capital Inicial Padrão</label>
+          <input type="number" step="0.01" id="cfgCapital">
+        </div>
+        <div class="field">
+          <label>Tema</label>
+          <div class="toggle-group" id="grpTema">
+            <button type="button" data-val="dark">Escuro</button>
+            <button type="button" data-val="light">Claro</button>
+          </div>
+        </div>
+        <div class="field full">
+          <label>Cor Principal</label>
+          <div class="color-swatches" id="colorSwatches"></div>
+        </div>
+      </div>
+      <button class="btn-primary" id="btnSalvarConfig">Salvar Configurações</button>
+    </div>
+  </section>
+
+  <footer>Ascensão Trader · dados salvos localmente no seu navegador · nenhuma informação sai do seu computador</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">Confirmar</h3>
+    <p id="modalText"></p>
+    <div class="actions">
+      <button class="btn-secondary" id="modalCancel">Cancelar</button>
+      <button class="btn-primary" id="modalConfirm" style="margin-top:0;">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============ CONSTANTS ============ */
+var STORAGE_KEY = "ascensaoTraderXAUUSD_v1";
+var DIAS = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+var DIAS_UTEIS = [1,2,3,4,5]; // seg-sex
+var COLORS = ["#c9a15a","#4caf6e","#5a9bc9","#c95a8f","#8f5ac9","#c97a5a"];
+
+/* ============ STATE ============ */
+var DB = null;
+
+function defaultDB(){
+  return {
+    version: 1,
+    operations: [],
+    settings: {
+      dashboardName: "Ascensão Trader",
+      mainColor: "#c9a15a",
+      theme: "dark",
+      currency: "USD",
+      initialCapital: 1000
+    }
+  };
+}
+
+function loadDB(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultDB();
+    var parsed = JSON.parse(raw);
+    if(!parsed.settings) parsed.settings = defaultDB().settings;
+    if(!parsed.operations) parsed.operations = [];
+    return parsed;
+  }catch(e){
+    console.error("Erro ao carregar dados", e);
+    return defaultDB();
+  }
+}
+
+function saveDB(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+  }catch(e){
+    showToast("Erro ao salvar dados: " + e.message);
+  }
+}
+
+function uid(){
+  return "op_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,8);
+}
+
+function getLiquido(op){
+  // compatibilidade: operações antigas não têm swap/comissão/liquido salvos
+  if(typeof op.resultadoLiquido === "number") return op.resultadoLiquido;
+  return op.resultadoFin;
+}
+
+/* ============ UTIL ============ */
+function fmtMoney(v){
+  var cur = DB.settings.currency;
+  var symbol = cur === "BRL" ? "R$" : cur === "EUR" ? "€" : "$";
+  var sign = v < 0 ? "-" : "";
+  return sign + symbol + " " + Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+function fmtPct(v){ return (isFinite(v) ? v.toFixed(1) : "0.0") + "%"; }
+function fmtDateBR(iso){
+  if(!iso) return "-";
+  var p = iso.split("-");
+  return p[2] + "/" + p[1] + "/" + p[0];
+}
+function weekdayOf(iso){
+  var d = new Date(iso + "T12:00:00");
+  return d.getDay();
+}
+function todayISO(){
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function showToast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+function confirmModal(title, text, onConfirm){
+  var bg = document.getElementById("modalBg");
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalText").textContent = text;
+  bg.classList.add("show");
+  var confirmBtn = document.getElementById("modalConfirm");
+  var cancelBtn = document.getElementById("modalCancel");
+  function cleanup(){
+    bg.classList.remove("show");
+    confirmBtn.removeEventListener("click", onYes);
+    cancelBtn.removeEventListener("click", onNo);
+  }
+  function onYes(){ cleanup(); onConfirm(); }
+  function onNo(){ cleanup(); }
+  confirmBtn.addEventListener("click", onYes);
+  cancelBtn.addEventListener("click", onNo);
+}
+
+/* ============ FILTER STATE ============ */
+var currentFilter = { type: "todo", month: null, start: null, end: null };
+
+function opsInRange(list, start, end){
+  // start/end are ISO date strings inclusive, or null for open range
+  return list.filter(function(op){
+    if(start && op.date < start) return false;
+    if(end && op.date > end) return false;
+    return true;
+  });
+}
+
+function getFilteredOps(){
+  var ops = DB.operations.slice().sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.createdAt - b.createdAt); });
+  var today = todayISO();
+  if(currentFilter.type === "hoje"){
+    return opsInRange(ops, today, today);
+  }
+  if(currentFilter.type === "semana"){
+    var now = new Date();
+    var day = now.getDay();
+    var diffToMonday = (day === 0 ? -6 : 1 - day);
+    var monday = new Date(now); monday.setDate(now.getDate()+diffToMonday);
+    var mondayISO = monday.getFullYear()+"-"+String(monday.getMonth()+1).padStart(2,"0")+"-"+String(monday.getDate()).padStart(2,"0");
+    return opsInRange(ops, mondayISO, today);
+  }
+  if(currentFilter.type === "mes"){
+    var ym = today.slice(0,7);
+    return opsInRange(ops, ym+"-01", ym+"-31");
+  }
+  if(currentFilter.type === "mesEspecifico" && currentFilter.month){
+    return opsInRange(ops, currentFilter.month+"-01", currentFilter.month+"-31");
+  }
+  if(currentFilter.type === "personalizado" && currentFilter.start && currentFilter.end){
+    return opsInRange(ops, currentFilter.start, currentFilter.end);
+  }
+  return ops; // todo histórico
+}
+
+/* ============ CALCULATIONS ============ */
+function opWeight(op){
+  // uma operação com virada de mão representa 2+ execuções reais (a perna original + a(s) virada(s))
+  if(op.virada === "Sim"){
+    if(op.viradaLegs && op.viradaLegs.length) return op.viradaLegs.length;
+    return 2;
+  }
+  return 1;
+}
+
+function computeStats(ops){
+  var s = {
+    count: 0,
+    takes: 0, losses: 0,
+    viradas: 0, semViradas: 0,
+    lucroLiquido: 0,
+    saldoInicial: ops.length ? ops[0].saldoInicial : DB.settings.initialCapital,
+    saldoAtual: ops.length ? ops[ops.length-1].saldoAtual : DB.settings.initialCapital,
+    lucroViradas: 0, lucroSemViradas: 0,
+    takesViradas: 0, takesSemViradas: 0,
+    porDia: {}, // date -> {lucro}
+    porSemana: {} // weekday idx -> {ops,takes,losses,lucro}
+  };
+  DIAS.forEach(function(d,i){ s.porSemana[i] = {ops:0, takes:0, losses:0, lucro:0}; });
+
+  ops.forEach(function(op){
+    var liquido = getLiquido(op);
+    var w = opWeight(op); // nº de execuções (pernas) da operação: 1 normal, 2+ se houve virada
+    // Numa virada de mão, apenas o resultado final (op.resultado) é um take real;
+    // a(s) perna(s) anterior(es) que motivaram a virada são sempre losses.
+    var takesW = (op.resultado === "Take") ? 1 : 0;
+    var lossesW = w - takesW;
+
+    s.takes += takesW;
+    s.losses += lossesW;
+    s.lucroLiquido += liquido;
+
+    if(op.virada === "Sim"){
+      s.viradas += 1; // conta a OPERAÇÃO (evento), não as pernas — evita duplicar
+      s.lucroViradas += liquido;
+      s.takesViradas += takesW;
+    } else {
+      s.semViradas += 1;
+      s.lucroSemViradas += liquido;
+      s.takesSemViradas += takesW;
+    }
+
+    if(!s.porDia[op.date]) s.porDia[op.date] = {lucro:0, ops:0};
+    s.porDia[op.date].lucro += liquido;
+    s.porDia[op.date].ops += w; // virada de mão conta como 2 (ou mais) operações no dia
+
+    var wd = weekdayOf(op.date);
+    s.porSemana[wd].ops += w;
+    s.porSemana[wd].lucro += liquido;
+    s.porSemana[wd].takes += takesW;
+    s.porSemana[wd].losses += lossesW;
+  });
+
+  s.count = s.takes + s.losses;
+  s.winRate = s.count ? (s.takes/s.count*100) : 0;
+  s.lossRate = s.count ? (s.losses/s.count*100) : 0;
+  s.totalEventos = s.viradas + s.semViradas; // total de operações (sem contar pernas em dobro)
+  s.pctViradas = s.totalEventos ? (s.viradas/s.totalEventos*100) : 0;
+  s.rentabilidade = s.saldoInicial ? (s.lucroLiquido/s.saldoInicial*100) : 0;
+  s.lucroMedioOp = s.count ? (s.lucroLiquido/s.count) : 0;
+
+  var diasArr = Object.keys(s.porDia).map(function(k){ return {date:k, lucro:s.porDia[k].lucro, ops:s.porDia[k].ops}; });
+  s.resultadoMedioDia = diasArr.length ? (s.lucroLiquido/diasArr.length) : 0;
+  diasArr.sort(function(a,b){ return b.lucro-a.lucro; });
+  s.maiorLucroDiario = diasArr.length ? diasArr[0] : null;
+  s.maiorPerdaDiaria = diasArr.length ? diasArr[diasArr.length-1] : null;
+
+  s.winRateViradas = s.viradas ? (s.takesViradas/s.viradas*100) : 0;
+  s.winRateSemViradas = s.semViradas ? (s.takesSemViradas/s.semViradas*100) : 0;
+
+  var melhorDia=null, piorDia=null;
+  DIAS.forEach(function(d,i){
+    var v = s.porSemana[i].lucro;
+    if(s.porSemana[i].ops>0){
+      if(melhorDia===null || v > s.porSemana[melhorDia].lucro) melhorDia = i;
+      if(piorDia===null || v < s.porSemana[piorDia].lucro) piorDia = i;
+    }
+  });
+  s.melhorDia = melhorDia!==null ? DIAS[melhorDia] : "-";
+  s.piorDia = piorDia!==null ? DIAS[piorDia] : "-";
+
+  s.diasArr = diasArr;
+  return s;
+}
+
+/* ============ RENDER: DASHBOARD ============ */
+function renderCard(container, label, value, cls, sub){
+  var div = document.createElement("div");
+  div.className = "card";
+  div.innerHTML = '<div class="label">'+label+'</div><div class="value'+(cls?' '+cls:'')+'">'+value+'</div>'+(sub?'<div class="sub">'+sub+'</div>':'');
+  container.appendChild(div);
+}
+
+function renderDashboard(){
+  var ops = getFilteredOps();
+  var st = computeStats(ops);
+
+  var cf = document.getElementById("cardsFinanceiro");
+  cf.innerHTML = "";
+  renderCard(cf, "Saldo Inicial", fmtMoney(st.saldoInicial));
+  renderCard(cf, "Saldo Atual", fmtMoney(st.saldoAtual), "gold");
+  renderCard(cf, "Lucro Líquido", fmtMoney(st.lucroLiquido), st.lucroLiquido>=0?"pos":"neg");
+  renderCard(cf, "Rentabilidade", fmtPct(st.rentabilidade), st.rentabilidade>=0?"pos":"neg");
+  renderCard(cf, "Qtd. Operações", st.count);
+
+  var cp = document.getElementById("cardsPerformance");
+  cp.innerHTML = "";
+  renderCard(cp, "Takes", st.takes, "pos");
+  renderCard(cp, "Losses", st.losses, "neg");
+  renderCard(cp, "Win Rate", fmtPct(st.winRate), "pos");
+  renderCard(cp, "Loss Rate", fmtPct(st.lossRate), "neg");
+  renderCard(cp, "Viradas de Mão", st.viradas);
+  renderCard(cp, "% Viradas", fmtPct(st.pctViradas));
+
+  var ci = document.getElementById("cardsIndicadores");
+  ci.innerHTML = "";
+  renderCard(ci, "Melhor Dia da Semana", st.melhorDia, "pos");
+  renderCard(ci, "Pior Dia da Semana", st.piorDia, "neg");
+  renderCard(ci, "Maior Lucro Diário", st.maiorLucroDiario?fmtMoney(st.maiorLucroDiario.lucro):"-", "pos", st.maiorLucroDiario?fmtDateBR(st.maiorLucroDiario.date):"");
+  renderCard(ci, "Maior Perda Diária", st.maiorPerdaDiaria?fmtMoney(st.maiorPerdaDiaria.lucro):"-", "neg", st.maiorPerdaDiaria?fmtDateBR(st.maiorPerdaDiaria.date):"");
+  renderCard(ci, "Lucro Médio / Operação", fmtMoney(st.lucroMedioOp), st.lucroMedioOp>=0?"pos":"neg");
+  renderCard(ci, "Resultado Médio / Dia", fmtMoney(st.resultadoMedioDia), st.resultadoMedioDia>=0?"pos":"neg");
+
+  // evolução diária (tabela substitui os gráficos anteriores)
+  var acumulado = 0;
+  var evoBody = document.getElementById("tblEvolucao");
+  evoBody.innerHTML = "";
+  var diasOrdenados = st.diasArr.slice().sort(function(a,b){ return a.date<b.date?-1:1; });
+  if(!diasOrdenados.length){
+    evoBody.innerHTML = "<tr><td colspan='5' style='text-align:center; color:var(--text-faint);'>Sem operações no período selecionado</td></tr>";
+  } else {
+    var saldoPorDia = {};
+    ops.forEach(function(op){ saldoPorDia[op.date] = op.saldoAtual; });
+    diasOrdenados.forEach(function(d){
+      acumulado += d.lucro;
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>"+fmtDateBR(d.date)+"</td>"+
+        "<td>"+d.ops+"</td>"+
+        "<td class='"+(d.lucro>=0?'wk-good':'wk-bad')+"'>"+fmtMoney(d.lucro)+"</td>"+
+        "<td class='"+(acumulado>=0?'wk-good':'wk-bad')+"'>"+fmtMoney(acumulado)+"</td>"+
+        "<td>"+fmtMoney(saldoPorDia[d.date])+"</td>";
+      evoBody.appendChild(tr);
+    });
+  }
+
+  var ctl = document.getElementById("cardsTakeLoss");
+  ctl.innerHTML = "";
+  renderCard(ctl, "Takes", st.takes, "pos");
+  renderCard(ctl, "Losses", st.losses, "neg");
+  renderCard(ctl, "Win Rate", fmtPct(st.winRate), "pos");
+  renderCard(ctl, "Total de Operações", st.count);
+
+  // weekday table
+  document.getElementById("melhorPiorDia").innerHTML =
+    "Melhor dia: <strong style='color:var(--green)'>"+st.melhorDia+"</strong> · Pior dia: <strong style='color:var(--red)'>"+st.piorDia+"</strong>";
+  var tb = document.querySelector("#tblWeekday tbody");
+  tb.innerHTML = "";
+  DIAS_UTEIS.concat([0,6]).forEach(function(i){
+    var d = st.porSemana[i];
+    if(d.ops===0 && (i===0||i===6)) return;
+    var wr = d.ops ? (d.takes/d.ops*100) : 0;
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>"+DIAS[i]+"</td><td>"+d.ops+"</td><td>"+d.takes+"</td><td>"+d.losses+"</td><td>"+fmtPct(wr)+"</td><td class='"+(d.lucro>=0?'wk-good':'wk-bad')+"'>"+fmtMoney(d.lucro)+"</td>";
+    tb.appendChild(tr);
+  });
+
+  // virada panel
+  var cv = document.getElementById("cardsVirada");
+  cv.innerHTML = "";
+  renderCard(cv, "Operações c/ Virada", st.viradas);
+  renderCard(cv, "Operações s/ Virada", st.semViradas);
+  renderCard(cv, "Win Rate c/ Virada", fmtPct(st.winRateViradas), st.winRateViradas>=50?"pos":"neg");
+  renderCard(cv, "Win Rate s/ Virada", fmtPct(st.winRateSemViradas), st.winRateSemViradas>=50?"pos":"neg");
+  renderCard(cv, "Lucro c/ Virada", fmtMoney(st.lucroViradas), st.lucroViradas>=0?"pos":"neg");
+  renderCard(cv, "Lucro s/ Virada", fmtMoney(st.lucroSemViradas), st.lucroSemViradas>=0?"pos":"neg");
+}
+
+/* ============ FILTERS UI ============ */
+var FILTER_OPTIONS = [
+  {key:"hoje", label:"Hoje"},
+  {key:"semana", label:"Esta Semana"},
+  {key:"mes", label:"Este Mês"},
+  {key:"mesEspecifico", label:"Mês Específico"},
+  {key:"personalizado", label:"Período Personalizado"},
+  {key:"todo", label:"Todo Histórico"}
+];
+
+function buildFilterBar(containerId){
+  var bar = document.getElementById(containerId);
+  bar.innerHTML = "";
+  FILTER_OPTIONS.forEach(function(opt){
+    var btn = document.createElement("button");
+    btn.textContent = opt.label;
+    btn.dataset.key = opt.key;
+    if(currentFilter.type === opt.key) btn.classList.add("active");
+    btn.addEventListener("click", function(){
+      currentFilter.type = opt.key;
+      syncFilterBars();
+      renderAll();
+    });
+    bar.appendChild(btn);
+  });
+
+  var monthInput = document.createElement("input");
+  monthInput.type = "month";
+  monthInput.style.display = currentFilter.type==="mesEspecifico" ? "inline-block":"none";
+  monthInput.value = currentFilter.month || "";
+  monthInput.addEventListener("change", function(){
+    currentFilter.month = monthInput.value;
+    renderAll();
+  });
+  bar.appendChild(monthInput);
+
+  var rangeWrap = document.createElement("div");
+  rangeWrap.className = "custom-range" + (currentFilter.type==="personalizado" ? " show":"");
+  var startInput = document.createElement("input");
+  startInput.type = "date"; startInput.value = currentFilter.start || "";
+  var endInput = document.createElement("input");
+  endInput.type = "date"; endInput.value = currentFilter.end || "";
+  startInput.addEventListener("change", function(){ currentFilter.start = startInput.value; renderAll(); });
+  endInput.addEventListener("change", function(){ currentFilter.end = endInput.value; renderAll(); });
+  rangeWrap.appendChild(startInput);
+  var span = document.createElement("span");
+  span.textContent = "até"; span.style.color = "var(--text-faint)"; span.style.fontSize="12px";
+  rangeWrap.appendChild(span);
+  rangeWrap.appendChild(endInput);
+  bar.appendChild(rangeWrap);
+}
+
+function syncFilterBars(){
+  buildFilterBar("filterBar");
+  buildFilterBar("filterBar2");
+}
+
+/* ============ NOVA OPERAÇÃO FORM ============ */
+var formState = { direcao: null, virada: null, resultado: null, legs: [] };
+var legCounter = 0;
+
+function setupNovaForm(){
+  document.getElementById("fData").value = todayISO();
+  document.getElementById("fSaldoInicial").value = lastKnownBalance();
+
+  ["grpDirecao","grpVirada","grpResultado"].forEach(function(groupId){
+    var group = document.getElementById(groupId);
+    group.querySelectorAll("button").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        group.querySelectorAll("button").forEach(function(b){ b.classList.remove("sel"); });
+        btn.classList.add("sel");
+        if(groupId==="grpDirecao") formState.direcao = btn.dataset.val;
+        if(groupId==="grpVirada"){
+          formState.virada = btn.dataset.val;
+          toggleLegsMode();
+        }
+        if(groupId==="grpResultado"){
+          formState.resultado = btn.dataset.val;
+          if(btn.dataset.val === "Loss") btn.classList.add("loss"); 
+        }
+      });
+    });
+  });
+
+  document.getElementById("fResultadoFin").addEventListener("input", recalcSaldoAtual);
+  document.getElementById("fSwap").addEventListener("input", recalcSaldoAtual);
+  document.getElementById("fComissao").addEventListener("input", recalcSaldoAtual);
+  document.getElementById("fSaldoInicial").addEventListener("input", function(){
+    recalcSaldoAtual();
+    recalcLegsTotal();
+  });
+  document.getElementById("btnAddLeg").addEventListener("click", function(){ addLegRow(); });
+
+  document.getElementById("btnSalvarOp").addEventListener("click", salvarOperacao);
+}
+
+function toggleLegsMode(){
+  var legsSection = document.getElementById("legsSection");
+  var wrapFin = document.getElementById("wrapResultadoFin");
+  var finInput = document.getElementById("fResultadoFin");
+  if(formState.virada === "Sim"){
+    legsSection.classList.add("show");
+    finInput.readOnly = true;
+    finInput.placeholder = "Soma automática das pernas abaixo";
+    if(formState.legs.length === 0){ addLegRow(); addLegRow(); }
+    recalcLegsTotal();
+  } else {
+    legsSection.classList.remove("show");
+    finInput.readOnly = false;
+    finInput.placeholder = "+250 ou -180";
+  }
+}
+
+function addLegRow(value){
+  var id = "leg_" + (legCounter++);
+  formState.legs.push({id:id, value: (typeof value === "number") ? value : null});
+  renderLegsList();
+}
+
+function removeLegRow(id){
+  formState.legs = formState.legs.filter(function(l){ return l.id !== id; });
+  if(formState.legs.length === 0) addLegRow();
+  else renderLegsList();
+  recalcLegsTotal();
+}
+
+function renderLegsList(){
+  var list = document.getElementById("legsList");
+  list.innerHTML = "";
+  formState.legs.forEach(function(leg, idx){
+    var row = document.createElement("div");
+    row.className = "leg-row";
+    row.innerHTML =
+      "<span class='leg-label'>Operação "+(idx+1)+"</span>"+
+      "<input type='number' step='0.01' data-leg='"+leg.id+"' placeholder='resultado desta operação' value='"+(leg.value!==null?leg.value:"")+"'>"+
+      "<button type='button' data-remove='"+leg.id+"'>Remover</button>";
+    list.appendChild(row);
+  });
+  list.querySelectorAll("input[data-leg]").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      var leg = formState.legs.find(function(l){ return l.id === inp.dataset.leg; });
+      leg.value = inp.value === "" ? null : parseFloat(inp.value);
+      recalcLegsTotal();
+    });
+  });
+  list.querySelectorAll("button[data-remove]").forEach(function(btn){
+    btn.addEventListener("click", function(){ removeLegRow(btn.dataset.remove); });
+  });
+}
+
+function recalcLegsTotal(){
+  var total = formState.legs.reduce(function(sum,l){ return sum + (l.value||0); }, 0);
+  document.getElementById("fResultadoFin").value = total.toFixed(2);
+  document.getElementById("legsTotal").textContent = total.toFixed(2);
+  recalcSaldoAtual();
+}
+
+function lastKnownBalance(){
+  if(!DB.operations.length) return DB.settings.initialCapital;
+  var sorted = DB.operations.slice().sort(function(a,b){ return a.createdAt-b.createdAt; });
+  return sorted[sorted.length-1].saldoAtual;
+}
+
+function recalcSaldoAtual(){
+  var si = parseFloat(document.getElementById("fSaldoInicial").value)||0;
+  var rf = parseFloat(document.getElementById("fResultadoFin").value)||0;
+  var swap = parseFloat(document.getElementById("fSwap").value)||0;
+  var comissao = parseFloat(document.getElementById("fComissao").value)||0;
+  var liquido = rf + swap + comissao;
+  document.getElementById("fResultadoLiquido").value = liquido.toFixed(2);
+  document.getElementById("fSaldoAtual").value = (si+liquido).toFixed(2);
+}
+
+function resetNovaForm(){
+  document.getElementById("fData").value = todayISO();
+  document.getElementById("fSaldoInicial").value = lastKnownBalance();
+  document.getElementById("fResultadoFin").value = "";
+  document.getElementById("fResultadoFin").readOnly = false;
+  document.getElementById("fResultadoFin").placeholder = "+250 ou -180";
+  document.getElementById("fSwap").value = "0";
+  document.getElementById("fComissao").value = "0";
+  document.getElementById("fResultadoLiquido").value = "";
+  document.getElementById("fSaldoAtual").value = "";
+  document.getElementById("fObs").value = "";
+  document.getElementById("legsSection").classList.remove("show");
+  document.getElementById("legsList").innerHTML = "";
+  formState = { direcao:null, virada:null, resultado:null, legs:[] };
+  document.querySelectorAll("#grpDirecao button, #grpVirada button, #grpResultado button").forEach(function(b){
+    b.classList.remove("sel","loss");
+  });
+}
+
+function salvarOperacao(){
+  var date = document.getElementById("fData").value;
+  var saldoInicial = parseFloat(document.getElementById("fSaldoInicial").value);
+  var resultadoFin = parseFloat(document.getElementById("fResultadoFin").value);
+  var swap = parseFloat(document.getElementById("fSwap").value)||0;
+  var comissao = parseFloat(document.getElementById("fComissao").value)||0;
+  var obs = document.getElementById("fObs").value.trim();
+
+  if(!date){ showToast("Informe a data da operação."); return; }
+  if(!formState.direcao){ showToast("Selecione Compra ou Venda."); return; }
+  if(!formState.virada){ showToast("Informe se houve virada de mão."); return; }
+  if(!formState.resultado){ showToast("Selecione o resultado: Take ou Loss."); return; }
+  if(isNaN(saldoInicial)){ showToast("Informe o saldo inicial."); return; }
+  if(formState.virada === "Sim"){
+    if(formState.legs.some(function(l){ return l.value===null || isNaN(l.value); })){
+      showToast("Preencha o saldo de todas as operações da virada de mão.");
+      return;
+    }
+    resultadoFin = formState.legs.reduce(function(s,l){ return s+l.value; }, 0);
+  }
+  if(isNaN(resultadoFin)){ showToast("Informe o resultado financeiro."); return; }
+
+  var resultadoLiquido = resultadoFin + swap + comissao;
+  var saldoAtual = saldoInicial + resultadoLiquido;
+
+  var op = {
+    id: uid(),
+    date: date,
+    direcao: formState.direcao,
+    virada: formState.virada,
+    resultado: formState.resultado,
+    saldoInicial: saldoInicial,
+    resultadoFin: resultadoFin,
+    swap: swap,
+    comissao: comissao,
+    resultadoLiquido: resultadoLiquido,
+    saldoAtual: saldoAtual,
+    obs: obs,
+    viradaLegs: formState.virada === "Sim" ? formState.legs.map(function(l){return l.value;}) : null,
+    createdAt: Date.now()
+  };
+
+  DB.operations.push(op);
+  saveDB();
+  resetNovaForm();
+  showToast("Operação salva com sucesso.");
+  renderAll();
+}
+
+/* ============ HISTÓRICO ============ */
+var histSort = {field:"date", dir:1};
+var histSearch = "";
+var editingId = null;
+
+function renderHistorico(){
+  var ops = DB.operations.slice();
+  if(histSearch){
+    var q = histSearch.toLowerCase();
+    ops = ops.filter(function(op){
+      return (op.date+" "+op.direcao+" "+op.resultado+" "+op.virada+" "+(op.obs||"")+" "+op.resultadoFin).toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  ops.sort(function(a,b){
+    var f = histSort.field;
+    var av = f==="resultadoLiquido"||f==="swap"||f==="comissao" ? (f==="resultadoLiquido"?getLiquido(a):(a[f]||0)) : a[f];
+    var bv = f==="resultadoLiquido"||f==="swap"||f==="comissao" ? (f==="resultadoLiquido"?getLiquido(b):(b[f]||0)) : b[f];
+    if(av < bv) return -1*histSort.dir;
+    if(av > bv) return 1*histSort.dir;
+    return 0;
+  });
+
+  var body = document.getElementById("histBody");
+  body.innerHTML = "";
+  document.getElementById("histEmpty").style.display = ops.length ? "none":"block";
+
+  ops.forEach(function(op){
+    var liquido = getLiquido(op);
+    var swap = op.swap || 0;
+    var comissao = op.comissao || 0;
+    var tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td>"+fmtDateBR(op.date)+"</td>"+
+      "<td>"+op.direcao+"</td>"+
+      "<td>"+(op.virada==="Sim" ? "<span class='pill "+(op.resultado==="Take"?"take":"loss")+"'>Sim</span>" : "Não")+"</td>"+
+      "<td><span class='pill "+(op.resultado==="Take"?"take":"loss")+"'>"+op.resultado+"</span></td>"+
+      "<td>"+fmtMoney(op.saldoInicial)+"</td>"+
+      "<td class='"+(op.resultadoFin>=0?'wk-good':'wk-bad')+"'>"+fmtMoney(op.resultadoFin)+"</td>"+
+      "<td>"+fmtMoney(swap)+"</td>"+
+      "<td>"+fmtMoney(comissao)+"</td>"+
+      "<td class='"+(liquido>=0?'wk-good':'wk-bad')+"'>"+fmtMoney(liquido)+"</td>"+
+      "<td>"+fmtMoney(op.saldoAtual)+"</td>"+
+      "<td>"+(op.obs ? (op.obs.length>28?op.obs.slice(0,28)+"…":op.obs) : "-")+"</td>"+
+      "<td class='row-actions'><button data-act='edit' data-id='"+op.id+"'>Editar</button><button data-act='del' data-id='"+op.id+"'>Excluir</button></td>";
+    body.appendChild(tr);
+  });
+
+  body.querySelectorAll("button[data-act='edit']").forEach(function(b){
+    b.addEventListener("click", function(){ editOperation(b.dataset.id); });
+  });
+  body.querySelectorAll("button[data-act='del']").forEach(function(b){
+    b.addEventListener("click", function(){
+      confirmModal("Excluir operação", "Esta ação não pode ser desfeita. Deseja excluir este registro?", function(){
+        DB.operations = DB.operations.filter(function(o){ return o.id !== b.dataset.id; });
+        saveDB();
+        renderAll();
+        showToast("Operação excluída.");
+      });
+    });
+  });
+}
+
+function editOperation(id){
+  var op = DB.operations.find(function(o){ return o.id===id; });
+  if(!op) return;
+  switchView("nova");
+  document.getElementById("fData").value = op.date;
+  document.getElementById("fSaldoInicial").value = op.saldoInicial;
+  document.getElementById("fResultadoFin").value = op.resultadoFin;
+  document.getElementById("fSwap").value = op.swap || 0;
+  document.getElementById("fComissao").value = op.comissao || 0;
+  document.getElementById("fSaldoAtual").value = op.saldoAtual;
+  document.getElementById("fObs").value = op.obs || "";
+  formState = {direcao:op.direcao, virada:op.virada, resultado:op.resultado, legs:[]};
+
+  document.querySelectorAll("#grpDirecao button").forEach(function(b){ b.classList.toggle("sel", b.dataset.val===op.direcao); });
+  document.querySelectorAll("#grpVirada button").forEach(function(b){ b.classList.toggle("sel", b.dataset.val===op.virada); });
+  document.querySelectorAll("#grpResultado button").forEach(function(b){
+    b.classList.toggle("sel", b.dataset.val===op.resultado);
+    b.classList.toggle("loss", b.dataset.val===op.resultado && op.resultado==="Loss");
+  });
+
+  if(op.virada === "Sim"){
+    if(op.viradaLegs && op.viradaLegs.length){
+      op.viradaLegs.forEach(function(v){ addLegRow(v); });
+    } else {
+      addLegRow(op.resultadoFin);
+    }
+    document.getElementById("legsSection").classList.add("show");
+    document.getElementById("fResultadoFin").readOnly = true;
+    recalcLegsTotal();
+  } else {
+    document.getElementById("legsSection").classList.remove("show");
+    document.getElementById("fResultadoFin").readOnly = false;
+  }
+  recalcSaldoAtual();
+
+  editingId = id;
+  var btn = document.getElementById("btnSalvarOp");
+  btn.textContent = "Atualizar Operação";
+  btn.onclick = function(){ atualizarOperacao(id); };
+  showToast("Editando operação de "+fmtDateBR(op.date));
+}
+
+function atualizarOperacao(id){
+  var idx = DB.operations.findIndex(function(o){ return o.id===id; });
+  if(idx===-1) return;
+  var date = document.getElementById("fData").value;
+  var saldoInicial = parseFloat(document.getElementById("fSaldoInicial").value);
+  var resultadoFin = parseFloat(document.getElementById("fResultadoFin").value);
+  var swap = parseFloat(document.getElementById("fSwap").value)||0;
+  var comissao = parseFloat(document.getElementById("fComissao").value)||0;
+  var obs = document.getElementById("fObs").value.trim();
+
+  if(!date || !formState.direcao || !formState.virada || !formState.resultado || isNaN(saldoInicial)){
+    showToast("Preencha todos os campos obrigatórios.");
+    return;
+  }
+
+  if(formState.virada === "Sim"){
+    if(formState.legs.some(function(l){ return l.value===null || isNaN(l.value); })){
+      showToast("Preencha o saldo de todas as operações da virada de mão.");
+      return;
+    }
+    resultadoFin = formState.legs.reduce(function(s,l){ return s+l.value; }, 0);
+  }
+  if(isNaN(resultadoFin)){ showToast("Informe o resultado financeiro."); return; }
+
+  var resultadoLiquido = resultadoFin + swap + comissao;
+
+  DB.operations[idx] = Object.assign({}, DB.operations[idx], {
+    date:date, direcao:formState.direcao, virada:formState.virada, resultado:formState.resultado,
+    saldoInicial:saldoInicial, resultadoFin:resultadoFin, swap:swap, comissao:comissao,
+    resultadoLiquido:resultadoLiquido, saldoAtual:saldoInicial+resultadoLiquido, obs:obs,
+    viradaLegs: formState.virada === "Sim" ? formState.legs.map(function(l){return l.value;}) : null
+  });
+  saveDB();
+  resetNovaForm();
+  editingId = null;
+  var btn = document.getElementById("btnSalvarOp");
+  btn.textContent = "Salvar Operação";
+  btn.onclick = salvarOperacao;
+  showToast("Operação atualizada.");
+  switchView("historico");
+  renderAll();
+}
+
+/* ============ RELATÓRIOS ============ */
+function renderRelatorios(){
+  var ops = getFilteredOps();
+  var st = computeStats(ops);
+
+  var rf = document.getElementById("repFinanceiro"); rf.innerHTML="";
+  renderCard(rf, "Saldo Inicial", fmtMoney(st.saldoInicial));
+  renderCard(rf, "Saldo Atual", fmtMoney(st.saldoAtual), "gold");
+  renderCard(rf, "Lucro Líquido", fmtMoney(st.lucroLiquido), st.lucroLiquido>=0?"pos":"neg");
+  renderCard(rf, "Rentabilidade", fmtPct(st.rentabilidade));
+
+  var ro = document.getElementById("repOperacional"); ro.innerHTML="";
+  renderCard(ro, "Operações", st.count);
+  renderCard(ro, "Win Rate", fmtPct(st.winRate), "pos");
+  renderCard(ro, "Loss Rate", fmtPct(st.lossRate), "neg");
+  renderCard(ro, "Lucro Médio/Op.", fmtMoney(st.lucroMedioOp));
+
+  var tb = document.querySelector("#repWeekday tbody"); tb.innerHTML="";
+  DIAS_UTEIS.concat([0,6]).forEach(function(i){
+    var d = st.porSemana[i];
+    if(d.ops===0 && (i===0||i===6)) return;
+    var wr = d.ops ? (d.takes/d.ops*100):0;
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>"+DIAS[i]+"</td><td>"+d.ops+"</td><td>"+d.takes+"</td><td>"+d.losses+"</td><td>"+fmtPct(wr)+"</td><td class='"+(d.lucro>=0?'wk-good':'wk-bad')+"'>"+fmtMoney(d.lucro)+"</td>";
+    tb.appendChild(tr);
+  });
+
+  var rv = document.getElementById("repVirada"); rv.innerHTML="";
+  renderCard(rv, "Com Virada", st.viradas, "", "Win Rate "+fmtPct(st.winRateViradas));
+  renderCard(rv, "Sem Virada", st.semViradas, "", "Win Rate "+fmtPct(st.winRateSemViradas));
+  renderCard(rv, "Lucro c/ Virada", fmtMoney(st.lucroViradas), st.lucroViradas>=0?"pos":"neg");
+  renderCard(rv, "Lucro s/ Virada", fmtMoney(st.lucroSemViradas), st.lucroSemViradas>=0?"pos":"neg");
+
+  var monthMap = {};
+  ops.forEach(function(op){
+    var m = op.date.slice(0,7);
+    if(!monthMap[m]) monthMap[m] = {ops:0, takes:0, lucro:0, saldoFinal:op.saldoAtual};
+    var w = opWeight(op);
+    var takesW = (op.resultado === "Take") ? 1 : 0;
+    monthMap[m].ops += w;
+    monthMap[m].takes += takesW;
+    monthMap[m].lucro += getLiquido(op);
+    monthMap[m].saldoFinal = op.saldoAtual;
+  });
+  var months = Object.keys(monthMap).sort();
+  var mb = document.querySelector("#repMensal tbody"); mb.innerHTML="";
+  months.forEach(function(m){
+    var d = monthMap[m];
+    var wr = d.ops ? (d.takes/d.ops*100):0;
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>"+m+"</td><td>"+d.ops+"</td><td>"+fmtPct(wr)+"</td><td class='"+(d.lucro>=0?'wk-good':'wk-bad')+"'>"+fmtMoney(d.lucro)+"</td><td>"+fmtMoney(d.saldoFinal)+"</td>";
+    mb.appendChild(tr);
+  });
+}
+
+/* ============ CONFIGURAÇÕES ============ */
+function setupConfig(){
+  document.getElementById("cfgNome").value = DB.settings.dashboardName;
+  document.getElementById("cfgMoeda").value = DB.settings.currency;
+  document.getElementById("cfgCapital").value = DB.settings.initialCapital;
+
+  var swWrap = document.getElementById("colorSwatches");
+  swWrap.innerHTML = "";
+  COLORS.forEach(function(c){
+    var sw = document.createElement("div");
+    sw.className = "swatch" + (DB.settings.mainColor===c ? " sel":"");
+    sw.style.background = c;
+    sw.dataset.color = c;
+    sw.addEventListener("click", function(){
+      swWrap.querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("sel"); });
+      sw.classList.add("sel");
+    });
+    swWrap.appendChild(sw);
+  });
+
+  document.querySelectorAll("#grpTema button").forEach(function(btn){
+    btn.classList.toggle("sel", btn.dataset.val===DB.settings.theme);
+    btn.addEventListener("click", function(){
+      document.querySelectorAll("#grpTema button").forEach(function(b){ b.classList.remove("sel"); });
+      btn.classList.add("sel");
+    });
+  });
+
+  document.getElementById("btnSalvarConfig").addEventListener("click", function(){
+    DB.settings.dashboardName = document.getElementById("cfgNome").value || "Ascensão Trader";
+    DB.settings.currency = document.getElementById("cfgMoeda").value;
+    DB.settings.initialCapital = parseFloat(document.getElementById("cfgCapital").value) || 0;
+    DB.settings.mainColor = swWrap.querySelector(".swatch.sel") ? swWrap.querySelector(".swatch.sel").dataset.color : DB.settings.mainColor;
+    DB.settings.theme = document.querySelector("#grpTema button.sel").dataset.val;
+    saveDB();
+    applySettings();
+    showToast("Configurações salvas.");
+    renderAll();
+  });
+}
+
+function applySettings(){
+  document.body.setAttribute("data-theme", DB.settings.theme);
+  document.documentElement.style.setProperty("--gold", DB.settings.mainColor);
+  var dim = shadeColor(DB.settings.mainColor, -25);
+  document.documentElement.style.setProperty("--gold-dim", dim);
+  document.documentElement.style.setProperty("--gold-soft", hexToRgba(DB.settings.mainColor, 0.12));
+  document.getElementById("brandName").textContent = DB.settings.dashboardName;
+}
+
+function shadeColor(hex, percent){
+  var num = parseInt(hex.replace("#",""),16);
+  var r = Math.max(0,Math.min(255,(num>>16)+percent));
+  var g = Math.max(0,Math.min(255,((num>>8)&0xff)+percent));
+  var b = Math.max(0,Math.min(255,(num&0xff)+percent));
+  return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+function hexToRgba(hex, alpha){
+  var num = parseInt(hex.replace("#",""),16);
+  var r=(num>>16)&255, g=(num>>8)&255, b=num&255;
+  return "rgba("+r+","+g+","+b+","+alpha+")";
+}
+
+/* ============ BACKUP ============ */
+function exportBackup(){
+  var data = JSON.stringify(DB, null, 2);
+  var blob = new Blob([data], {type:"application/json"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  var stamp = todayISO();
+  a.href = url;
+  a.download = "backup-ascensao-trader-"+stamp+".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("Backup exportado.");
+}
+
+function importBackup(file){
+  var reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      var parsed = JSON.parse(e.target.result);
+      if(!parsed.operations || !Array.isArray(parsed.operations)){
+        showToast("Arquivo de backup inválido.");
+        return;
+      }
+      confirmModal("Importar backup", "Isso substituirá todos os dados atuais por "+parsed.operations.length+" operações do arquivo. Deseja continuar?", function(){
+        DB = parsed;
+        if(!DB.settings) DB.settings = defaultDB().settings;
+        saveDB();
+        applySettings();
+        renderAll();
+        setupConfig();
+        showToast("Backup importado com sucesso.");
+      });
+    }catch(err){
+      showToast("Erro ao ler arquivo: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ============ NAVIGATION ============ */
+function switchView(name){
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+  document.getElementById("view-"+name).classList.add("active");
+  document.querySelectorAll("nav.tabs button").forEach(function(b){
+    b.classList.toggle("active", b.dataset.view===name);
+  });
+  if(name==="dashboard") renderDashboard();
+  if(name==="historico") renderHistorico();
+  if(name==="relatorios") renderRelatorios();
+}
+
+/* ============ RENDER ALL ============ */
+function renderAll(){
+  var active = document.querySelector("nav.tabs button.active");
+  var name = active ? active.dataset.view : "dashboard";
+  syncFilterBars();
+  if(name==="dashboard") renderDashboard();
+  if(name==="historico") renderHistorico();
+  if(name==="relatorios") renderRelatorios();
+}
+
+/* ============ INIT ============ */
+function init(){
+  DB = loadDB();
+  applySettings();
+
+  document.querySelectorAll("nav.tabs button").forEach(function(btn){
+    btn.addEventListener("click", function(){ switchView(btn.dataset.view); });
+  });
+
+  setupNovaForm();
+  setupConfig();
+
+  document.getElementById("searchHist").addEventListener("input", function(e){
+    histSearch = e.target.value;
+    renderHistorico();
+  });
+
+  document.querySelectorAll("#tblWeekday, table").forEach(function(){});
+  document.querySelectorAll("th[data-sort]").forEach(function(th){
+    th.addEventListener("click", function(){
+      var f = th.dataset.sort;
+      if(histSort.field===f) histSort.dir *= -1;
+      else { histSort.field = f; histSort.dir = 1; }
+      renderHistorico();
+    });
+  });
+
+  document.getElementById("btnExport").addEventListener("click", exportBackup);
+  document.getElementById("btnImportTrigger").addEventListener("click", function(){
+    document.getElementById("fileImport").click();
+  });
+  document.getElementById("fileImport").addEventListener("change", function(e){
+    if(e.target.files[0]) importBackup(e.target.files[0]);
+    e.target.value = "";
+  });
+  document.getElementById("btnLimpar").addEventListener("click", function(){
+    confirmModal("Limpar histórico", "Todas as operações registradas serão apagadas permanentemente. Esta ação não pode ser desfeita.", function(){
+      DB.operations = [];
+      saveDB();
+      renderAll();
+      showToast("Histórico apagado.");
+    });
+  });
+
+  syncFilterBars();
+  renderDashboard();
+
+  window.addEventListener("resize", function(){
+    clearTimeout(window._rtm);
+    window._rtm = setTimeout(renderAll, 150);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
